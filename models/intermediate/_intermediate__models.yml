@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: int_mcrc__index_cancer
+    description: >
+      One row per patient: their first index cancer, with metastatic type, metastatic day
+      (days from diagnosis), and sidedness from the crc_sidedness_map seed.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+      - name: met_type
+        description: de_novo (stage IV at diagnosis), recurrent (spread after stage I-III), or not_metastatic.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["de_novo", "recurrent", "not_metastatic"]
+
+  - name: int_mcrc__pathology_biomarkers
+    description: >
+      One row per patient with any pathology report. If any report says MSI-high or MMR-deficient,
+      the patient is called MSI-H or dMMR.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+
+  - name: int_mcrc__ngs_samples
+    description: One row per sequenced sample linked to the patient's index cancer.
+    columns:
+      - name: sample_id
+        data_tests: [not_null]
+
+  - name: int_mcrc__mutation_flags
+    description: >
+      One row per sequenced patient. A flag is 1 if any linked sample has the variant.
+      kras_hotspot uses codons 12, 13, 61, 117 and 146.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+
+  - name: int_mcrc__regimens_after_metastasis
+    description: >
+      Regimens for the index cancer that started on or after the metastatic day, in start order.
+      This is regimen order, not a clinically adjudicated line of therapy.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["record_id", "regimen_number"]
+
+  - name: int_mcrc__first_line
+    description: One row per patient with a regimen after metastasis. The first one is first line.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+      - name: l1_fully_masked
+        description: 1 if every drug in the regimen is masked as Investigational Drug.
+
+  - name: int_mcrc__first_line_response
+    description: >
+      Best real-world imaging response during first line: scans after first-line start and
+      on or before second-line start. Not RECIST.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]

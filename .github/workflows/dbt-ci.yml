@@ -1,0 +1,27 @@
+name: dbt build (fake data)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt
+        run: pip install -r requirements.txt
+
+      - name: Generate synthetic data (no real GENIE data in CI)
+        run: python scripts/make_fake_data.py data/fake
+
+      - name: Build models and run all tests
+        env:
+          GENIE_DATA_DIR: data/fake
+        run: dbt build --profiles-dir .

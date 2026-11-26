@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: crc_patient_profile
+    description: >
+      One row per patient in the release (all CRC patients). Demographics, diagnosis,
+      biomarkers, mutation flags, first-line agents and best response, where they exist.
+    columns:
+      - name: record_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_genie__patients')
+                field: record_id
+      - name: is_metastatic
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Y", "N"]
+      - name: sidedness
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["right", "left", "unknown"]
+      - name: msi_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["MSI-H", "MSS/MSI-L", "unknown"]
+      - name: mmr_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["dMMR", "pMMR", "unknown"]
+      - name: kras_hotspot
+        description: Y, N, or not_tested. N assumes the panel covers KRAS hotspots (confirm per assay).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Y", "N", "not_tested"]
+      - name: braf_v600e
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Y", "N", "not_tested"]
+      - name: l1_best_response
+        description: Real-world imaging response, not RECIST. Blank when the patient had no first line.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["no_evidence_of_cancer", "improving", "stable", "mixed", "progressing", "indeterminate", "not_assessed"]
+
+  - name: mcrc_cohort
+    description: >
+      Final metastatic CRC cohort: metastatic, first line started on or after the metastatic
+      date, sequenced, and first-line agents known. One row per patient.
+    columns:
+      - name: record_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: mcrc_funnel
+    description: >
+      One row per attrition step. patients_shareable hides counts below min_cell_size,
+      so only that column goes into anything public.
+    columns:
+      - name: step_order
+        data_tests:
+          - unique
+          - not_null

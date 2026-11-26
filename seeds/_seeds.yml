@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: crc_sidedness_map
+    description: >
+      Harmonization rule that maps the tumor location in the diagnosis table (crc_type)
+      to right or left sidedness. Any location not listed here becomes unknown.
+    columns:
+      - name: crc_type
+        description: Tumor location as written in the source data.
+        data_tests:
+          - unique
+          - not_null
+      - name: sidedness
+        description: right or left.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["right", "left"]

@@ -1,0 +1,49 @@
+version: 2
+
+sources:
+  - name: genie
+    description: >
+      AACR Project GENIE BPC, CRC v2.0-public. Raw files downloaded from Synapse and saved
+      in the data folder (never committed). Each file is read directly by DuckDB.
+    meta:
+      external_location: "read_csv('{{ env_var('GENIE_DATA_DIR', 'data/raw') }}/{name}.csv', header = true)"
+    tables:
+      - name: pt_char
+        description: Patient-level file (patient_level_dataset). One row per patient.
+        columns:
+          - name: record_id
+            data_tests:
+              - unique
+              - not_null
+
+      - name: ca_dx_index
+        description: Index cancer diagnosis file (cancer_level_dataset_index). One row per index cancer.
+        data_tests:
+          - unique_combination:
+              arguments:
+                columns: ["record_id", "ca_seq"]
+
+      - name: ca_drugs
+        description: >
+          Regimen file (regimen_cancer_level_dataset). One row per regimen per linked cancer,
+          so the same regimen can appear more than once for a patient.
+
+      - name: prissmm_pathology
+        description: Pathology report file (pathology_report_level_dataset). One row per report.
+
+      - name: prissmm_imaging
+        description: Imaging report file (imaging_level_dataset). One row per scan report.
+
+      - name: cpt
+        description: Cancer panel test file (cancer_panel_test_level_dataset). One row per NGS report.
+        columns:
+          - name: cpt_genie_sample_id
+            data_tests:
+              - not_null
+
+      - name: mutations_extended
+        description: >
+          Mutation file in MAF format (data_mutations_extended). One row per variant per sample.
+          Tab-separated, so it has its own read settings.
+        meta:
+          external_location: "read_csv('{{ env_var('GENIE_DATA_DIR', 'data/raw') }}/mutations_extended.txt', delim = '\t', header = true, comment = '#')"

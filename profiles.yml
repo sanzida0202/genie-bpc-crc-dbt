@@ -1,0 +1,7 @@
+genie_bpc_crc:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: genie_bpc_crc.duckdb
+      threads: 4

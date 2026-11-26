@@ -1,0 +1,13 @@
+data/
+*.duckdb
+*.duckdb.wal
+target/
+dbt_packages/
+logs/
+.user.yml
+.DS_Store
+.venv/
+__pycache__/
+.env
+.Renviron
+*.csv.gz

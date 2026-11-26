@@ -1,0 +1,30 @@
+name: genie_bpc_crc
+version: "1.0.0"
+config-version: 2
+profile: genie_bpc_crc
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  min_cell_size: 11
+
+models:
+  genie_bpc_crc:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  genie_bpc_crc:
+    crc_sidedness_map:
+      +column_types:
+        crc_type: varchar
+        sidedness: varchar

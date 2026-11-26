@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: stg_genie__patients
+    description: One row per patient. Demographics, renamed and typed.
+    columns:
+      - name: record_id
+        description: GENIE patient ID. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: sex
+        description: Sex as recorded (from naaccr_sex_code).
+      - name: race
+        description: Primary race (from naaccr_race_code_primary).
+      - name: ethnicity
+        description: Ethnicity (from naaccr_ethnicity_code).
+
+  - name: stg_genie__cancer_diagnoses
+    description: One row per index cancer. Stage, metastasis timing, and tumor location.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["record_id", "ca_seq"]
+    columns:
+      - name: record_id
+        data_tests:
+          - not_null
+      - name: ca_seq
+        description: Which cancer this is for the patient. Separates the index cancer from others.
+        data_tests:
+          - not_null
+      - name: dx_to_dmets_days
+        description: Days from diagnosis to distant metastasis, for cancers that spread after stage I-III.
+
+  - name: stg_genie__regimens
+    description: One row per regimen per linked cancer. Filter to the index cancer before use.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["record_id", "ca_seq", "regimen_number"]
+    columns:
+      - name: regimen_start_day
+        description: Days from diagnosis to regimen start (from dx_reg_start_int).
+
+  - name: stg_genie__pathology_reports
+    description: One row per pathology report. Source of MSI and MMR results.
+    columns:
+      - name: record_id
+        data_tests:
+          - not_null
+
+  - name: stg_genie__imaging_reports
+    description: One row per scan report. Source of real-world response.
+    columns:
+      - name: scan_day
+        description: Days from diagnosis to the scan.
+
+  - name: stg_genie__panel_tests
+    description: One row per NGS report. Links patients to sequenced samples.
+    columns:
+      - name: sample_id
+        description: GENIE sample ID. Joins to the mutation file.
+        data_tests:
+          - not_null
+      - name: report_day
+        description: Days from diagnosis to the sequencing report.
+
+  - name: stg_genie__mutations
+    description: One row per variant per sample.
+    columns:
+      - name: sample_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_genie__panel_tests')
+                field: sample_id
+              config:
+                severity: warn
