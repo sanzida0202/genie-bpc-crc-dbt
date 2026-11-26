@@ -236,4 +236,14 @@ Settled in the cohort spec, not yet in code:
 
 ---
 
+## Acknowledgment
+
+The author would like to acknowledge the American Association for Cancer Research and its financial and material support in the development of the AACR Project GENIE registry, as well as members of the consortium for their commitment to data sharing. Interpretations are the responsibility of study authors.
+
+Data: AACR Project GENIE Biopharma Collaborative (BPC), CRC v2.0-public, accessed via [Synapse](https://www.synapse.org/genie) under the GENIE terms of access.
+
+> AACR Project GENIE Consortium. AACR Project GENIE: Powering Precision Medicine through an International Consortium. *Cancer Discovery*. 2017;7(8):818–831.
+
+---
+
 *Built by [Sanzida Haque](https://github.com/sanzida0202): histotechnologist moving into clinical data and feasibility analytics.*
